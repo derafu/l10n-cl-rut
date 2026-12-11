@@ -112,6 +112,32 @@ class RutTest extends TestCase
     }
 
     /**
+     * Test for validate() with the smallest and the biggest RUT.
+     */
+    public function testValidateAcceptsTheLimits(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        Rut::validate('1.000.000-9');
+        Rut::validate('99.999.999-9');
+    }
+
+    /**
+     * Test that every method reads a RUT with spaces around it as the RUT
+     * without them.
+     */
+    public function testSpacesAroundTheRutAreIgnored(): void
+    {
+        foreach (["12.345.678-5 ", " 12345678-5", " 12345678-5 ", "\t12.345.678-5\n"] as $rut) {
+            $this->assertSame([12345678, '5'], Rut::toArray($rut));
+            $this->assertSame(12345678, Rut::removeDv($rut));
+            $this->assertSame('12345678-5', Rut::format($rut));
+            $this->assertSame('12.345.678-5', Rut::formatFull($rut));
+            Rut::validate($rut);
+        }
+    }
+
+    /**
      * Test for removeDv() with valid RUTs.
      */
     public function testRemoveDv(): void

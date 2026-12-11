@@ -47,7 +47,7 @@ class Rut
      */
     public static function toArray(string $rut): array
     {
-        $rut = self::removeThousandsSeparatorAndDash($rut);
+        $rut = self::clean($rut);
         $dv = strtoupper(substr($rut, -1));
         $rut = substr($rut, 0, -1);
 
@@ -68,7 +68,7 @@ class Rut
         // If it's a string, it's expected to come with the verification digit,
         // dash is optional.
         if (is_string($rut)) {
-            return self::formatFromString($rut);
+            return self::formatAsString($rut);
         }
 
         // If it's an int, it's just the numeric part of the RUT (without
@@ -165,7 +165,7 @@ class Rut
      */
     public static function removeDv(string $rut): int
     {
-        $rut = self::removeThousandsSeparatorAndDash($rut);
+        $rut = self::clean($rut);
 
         return (int) substr($rut, 0, -1);
     }
@@ -183,18 +183,6 @@ class Rut
     }
 
     /**
-     * Formats the RUT from a RUT that came as a string (with verification
-     * digit).
-     *
-     * @param string $rut
-     * @return string
-     */
-    private static function formatFromString(string $rut): string
-    {
-        return self::formatAsString(trim($rut));
-    }
-
-    /**
      * Formats the RUT from a RUT that came as a number (without verification
      * digit).
      *
@@ -209,15 +197,16 @@ class Rut
     }
 
     /**
-     * Cleans the RUT by removing the thousands separator (which can come with
-     * dots or commas) and the dash.
+     * Cleans the RUT by removing the spaces around it, the thousands separator
+     * (which can come with dots or commas) and the dash.
      *
-     * @param string $rut Complete RUT possibly with dots and dash.
+     * @param string $rut Complete RUT possibly with spaces around it, dots and
+     * dash.
      * @return string Returns the RUT in format 112223334.
      */
-    private static function removeThousandsSeparatorAndDash(string $rut): string
+    private static function clean(string $rut): string
     {
-        return str_replace(['.', ',', '-'], '', $rut);
+        return str_replace(['.', ',', '-'], '', trim($rut));
     }
 
     /**
